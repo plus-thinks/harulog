@@ -735,7 +735,7 @@
 
             <!-- Subtle App Version Footer -->
             <div class="lg:col-span-2 flex items-center justify-center pt-1 pb-2">
-              <span class="px-3 py-1 rounded-full bg-[#F4F6F8] dark:bg-[#232732] text-[11px] font-semibold text-[#8B95A1] tracking-tight">하루로그 v4 · 연속 음성 인식 및 유형 전환 개선</span>
+              <span class="px-3 py-1 rounded-full bg-[#F4F6F8] dark:bg-[#232732] text-[11px] font-semibold text-[#8B95A1] tracking-tight">하루로그 v5 · 금액 입력 검증 오류 수정 및 연속 음성 인식</span>
             </div>
           </div>
         </section>
@@ -796,7 +796,7 @@
         <div class="rounded-2xl bg-[#F4F6F8] dark:bg-[#232732] p-3 flex items-center justify-between gap-1">
           <button type="button" id="tp-hour-minus" class="w-9 h-9 rounded-xl bg-white dark:bg-[#1B1E26] text-base font-bold shadow-sm">−</button>
           <div class="text-center">
-            <input type="number" id="tp-hour-input" min="1" max="12" value="9" class="w-12 text-center bg-transparent text-lg font-bold tabular-nums focus:outline-none" aria-label="시" />
+            <input type="number" id="tp-hour-input" min="1" max="12" step="1" inputmode="numeric" value="9" class="w-12 text-center bg-transparent text-lg font-bold tabular-nums focus:outline-none" aria-label="시" />
             <p class="text-[10px] text-[#8B95A1]">시</p>
           </div>
           <button type="button" id="tp-hour-plus" class="w-9 h-9 rounded-xl bg-white dark:bg-[#1B1E26] text-base font-bold shadow-sm">+</button>
@@ -804,7 +804,7 @@
         <div class="rounded-2xl bg-[#F4F6F8] dark:bg-[#232732] p-3 flex items-center justify-between gap-1">
           <button type="button" id="tp-min-minus" class="w-9 h-9 rounded-xl bg-white dark:bg-[#1B1E26] text-base font-bold shadow-sm">−</button>
           <div class="text-center">
-            <input type="number" id="tp-min-input" min="0" max="59" value="0" class="w-12 text-center bg-transparent text-lg font-bold tabular-nums focus:outline-none" aria-label="분" />
+            <input type="number" id="tp-min-input" min="0" max="59" step="1" inputmode="numeric" value="0" class="w-12 text-center bg-transparent text-lg font-bold tabular-nums focus:outline-none" aria-label="분" />
             <p class="text-[10px] text-[#8B95A1]">분</p>
           </div>
           <button type="button" id="tp-min-plus" class="w-9 h-9 rounded-xl bg-white dark:bg-[#1B1E26] text-base font-bold shadow-sm">+</button>
@@ -2567,7 +2567,7 @@
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="space-y-1.5">
                   <label class="text-xs font-semibold text-[#6B7684] dark:text-slate-400">금액 (원)</label>
-                  <input type="number" id="modal-ledger-amount" min="1" step="10" value="${editItem ? editItem.amount : ''}" placeholder="0" required class="calm-field w-full h-12 px-4 rounded-2xl text-base font-bold tabular-nums" />
+                  <input type="number" id="modal-ledger-amount" min="1" step="1" inputmode="numeric" value="${editItem ? editItem.amount : ''}" placeholder="0" required class="calm-field w-full h-12 px-4 rounded-2xl text-base font-bold tabular-nums" />
                 </div>
                 <div class="space-y-1.5">
                   <label class="text-xs font-semibold text-[#6B7684] dark:text-slate-400">유형</label>
@@ -2605,7 +2605,7 @@
           document.getElementById('ledger-cat-btn').addEventListener('click', openCategoryPicker);
           document.getElementById('modal-ledger-form').addEventListener('submit', e => {
             e.preventDefault();
-            const amount = Number(document.getElementById('modal-ledger-amount').value);
+            const amount = Number(String(document.getElementById('modal-ledger-amount').value || '').replace(/,/g, '').trim());
             const memo = document.getElementById('modal-ledger-memo').value.trim();
             const category = state.ledgerFormCategory || db.settings.categories[state.ledgerFormType][0]?.name || '기타';
             if (!amount || amount <= 0) { showToast('올바른 금액을 입력해 주세요.', 'error'); return; }
