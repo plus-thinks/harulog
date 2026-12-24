@@ -118,6 +118,16 @@
       -webkit-appearance: none;
       margin: 0;
     }
+    @keyframes modPulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(59, 125, 221, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(59, 125, 221, 0.16); }
+      100% { box-shadow: 0 0 0 0 rgba(59, 125, 221, 0); }
+    }
+    .mod-highlight-pulse {
+      animation: modPulseRing 1.2s ease-out 1;
+      outline: 2px solid rgba(59, 125, 221, 0.55);
+      outline-offset: 2px;
+    }
   </style>
   <link rel="manifest" href="manifest.json" />
 </head>
@@ -735,7 +745,7 @@
 
             <!-- Subtle App Version Footer -->
             <div class="lg:col-span-2 flex items-center justify-center pt-1 pb-2">
-              <span class="px-3 py-1 rounded-full bg-[#F4F6F8] dark:bg-[#232732] text-[11px] font-semibold text-[#8B95A1] tracking-tight">하루로그 v5 · 금액 입력 검증 오류 수정 및 연속 음성 인식</span>
+              <span class="px-3 py-1 rounded-full bg-[#F4F6F8] dark:bg-[#232732] text-[11px] font-semibold text-[#8B95A1] tracking-tight">하루로그 v6 · 뒤로가기 종료 확인 및 요약 카드 바로가기</span>
             </div>
           </div>
         </section>
@@ -1041,6 +1051,20 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Android Back Exit Confirmation Modal -->
+  <div id="exit-confirm-modal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-5 bg-slate-950/45 backdrop-blur-[3px]">
+    <div class="calm-card w-full max-w-xs p-6 space-y-5 fade-in" role="dialog" aria-modal="true" aria-labelledby="exit-modal-title">
+      <div class="space-y-1.5 text-center">
+        <h3 id="exit-modal-title" class="text-[17px] font-bold">종료하시겠습니까?</h3>
+        <p class="text-xs text-[#6B7684] dark:text-slate-300 leading-relaxed">작성된 모든 기록은 기기에 안전하게 자동 저장되어 있어요.</p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="exit-cancel-btn" type="button" class="flex-1 h-12 rounded-2xl text-sm font-semibold bg-[#F4F6F8] dark:bg-[#232732] text-[#4E5968] dark:text-slate-200 hover:bg-[#E8ECF0] dark:hover:bg-[#2C3140] transition-colors">취소</button>
+        <button id="exit-confirm-btn" type="button" class="flex-1 h-12 rounded-2xl text-sm font-bold bg-[#3B7DDD] hover:bg-[#316EC7] text-white transition-colors">확인</button>
+      </div>
     </div>
   </div>
 
@@ -1683,7 +1707,7 @@
         const netColor = dayNet > 0 ? 'text-[#1B9A83] dark:text-[#66D5C0]' : dayNet < 0 ? 'text-[#DF5A67] dark:text-[#F28C96]' : 'text-[#191F28] dark:text-slate-100';
 
         document.getElementById('daily-summary-banner').innerHTML = `
-          <div class="rounded-2xl bg-[#F4F6F8] dark:bg-[#232732] p-4 flex items-center justify-between gap-3">
+          <button type="button" data-jump-mod="ledger" class="w-full text-left rounded-2xl bg-[#F4F6F8] dark:bg-[#232732] hover:bg-[#ECEFF3] dark:hover:bg-[#2A2F3D] p-4 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.98] transition-all">
             <div>
               <p class="text-[11px] font-medium text-[#6B7684] dark:text-slate-400">오늘의 순수지</p>
               <p class="text-[22px] font-bold tracking-tight tabular-nums mt-0.5 ${netColor}">${netSign}${formatKRW(dayNet)}</p>
@@ -1692,25 +1716,28 @@
               <p class="text-[#1B9A83] dark:text-[#66D5C0] font-semibold">수입 ${formatShortKRW(dayIncome)}</p>
               <p class="text-[#DF5A67] dark:text-[#F28C96] font-semibold">지출 ${formatShortKRW(dayExpense)}</p>
             </div>
-          </div>
+          </button>
           <div class="grid grid-cols-3 gap-2">
-            <div class="rounded-2xl bg-[#EEF4FF]/70 dark:bg-[#1E2E4A]/60 p-3 text-center">
+            <button type="button" data-jump-mod="schedule" class="rounded-2xl bg-[#EEF4FF]/70 dark:bg-[#1E2E4A]/60 hover:bg-[#E1ECFF] dark:hover:bg-[#243758] p-3 text-center cursor-pointer active:scale-[0.98] transition-all">
               <p class="text-[11px] text-[#6B7684] dark:text-slate-400">일정</p>
               <p class="text-[15px] font-bold text-[#2F6AC4] dark:text-[#86B4F8] tabular-nums mt-0.5">${schedDone}/${schedTotal}</p>
               <p class="text-[10px] text-[#8B95A1] tabular-nums">${schedPct}%</p>
-            </div>
-            <div class="rounded-2xl bg-[#FDF4E7]/80 dark:bg-[#352815]/60 p-3 text-center">
+            </button>
+            <button type="button" data-jump-mod="diary" class="rounded-2xl bg-[#FDF4E7]/80 dark:bg-[#352815]/60 hover:bg-[#FAEAD2] dark:hover:bg-[#41321A] p-3 text-center cursor-pointer active:scale-[0.98] transition-all">
               <p class="text-[11px] text-[#6B7684] dark:text-slate-400">기분</p>
               <p class="text-lg leading-tight mt-0.5">${moodObj ? moodObj.emoji : '—'}</p>
               <p class="text-[10px] text-[#8B95A1]">${moodObj ? moodObj.label : '미기록'}</p>
-            </div>
-            <div class="rounded-2xl bg-[#F4F2FC]/90 dark:bg-[#27223B]/70 p-3 text-center">
+            </button>
+            <button type="button" data-jump-mod="memo" class="rounded-2xl bg-[#F4F2FC]/90 dark:bg-[#27223B]/70 hover:bg-[#E9E4FA] dark:hover:bg-[#312A4A] p-3 text-center cursor-pointer active:scale-[0.98] transition-all">
               <p class="text-[11px] text-[#6B7684] dark:text-slate-400">메모</p>
               <p class="text-[15px] font-bold text-[#5F4BA9] dark:text-[#B4A3F2] tabular-nums mt-0.5">${memoCount}건</p>
               <p class="text-[10px] text-[#8B95A1]">저장됨</p>
-            </div>
+            </button>
           </div>
         `;
+        document.querySelectorAll('#daily-summary-banner [data-jump-mod]').forEach(btn => {
+          btn.addEventListener('click', () => jumpToModule(btn.dataset.jumpMod));
+        });
 
         const grid = document.getElementById('modules-grid');
         const emptyEl = document.getElementById('no-modules-state');
@@ -1792,7 +1819,7 @@
           `).join('');
 
         return `
-          <article class="calm-card p-5 sm:p-6 space-y-5">
+          <article id="mod-card-schedule" class="calm-card p-5 sm:p-6 space-y-5 scroll-mt-20 transition-all duration-300">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-[#EEF4FF] dark:bg-[#1E2E4A] text-[#3B7DDD] dark:text-[#86B4F8] flex items-center justify-center">
@@ -1875,7 +1902,7 @@
             }).join('');
 
         return `
-          <article class="calm-card p-5 sm:p-6 space-y-5">
+          <article id="mod-card-ledger" class="calm-card p-5 sm:p-6 space-y-5 scroll-mt-20 transition-all duration-300">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-[#E8F6F3] dark:bg-[#16312C] text-[#1B9A83] dark:text-[#66D5C0] flex items-center justify-center">
@@ -1912,7 +1939,7 @@
         const d = rec.diary || { mood: 0, title: '', body: '' };
         const bodyLen = (d.body || '').length;
         return `
-          <article class="calm-card p-5 sm:p-6 space-y-5">
+          <article id="mod-card-diary" class="calm-card p-5 sm:p-6 space-y-5 scroll-mt-20 transition-all duration-300">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-[#FDF4E7] dark:bg-[#352815] text-[#D9912E] dark:text-[#F0B85A] flex items-center justify-center">
@@ -1982,7 +2009,7 @@
           `).join('');
 
         return `
-          <article class="calm-card p-5 sm:p-6 space-y-5">
+          <article id="mod-card-memo" class="calm-card p-5 sm:p-6 space-y-5 scroll-mt-20 transition-all duration-300">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-[#F4F2FC] dark:bg-[#27223B] text-[#7661C9] dark:text-[#B4A3F2] flex items-center justify-center">
@@ -3759,10 +3786,104 @@
         document.getElementById('confirm-modal').addEventListener('click', e => { if (e.target.id === 'confirm-modal') closeConfirmModal(); });
       }
 
+      // ---------- Jump to Module Card (Summary Card Tap) ----------
+      function jumpToModule(modKey) {
+        if (!modKey) return;
+        const rec = getDayRecord(state.selectedDate, true);
+        let didEnable = false;
+        if (!rec.enabledModules.includes(modKey)) {
+          rec.enabledModules.push(modKey);
+          saveData(db);
+          didEnable = true;
+        }
+        if (state.view !== 'today' || state.todaySub !== 'all') {
+          setView('today', 'all');
+        } else if (didEnable) {
+          renderToday();
+        }
+        setTimeout(() => {
+          const card = document.getElementById('mod-card-' + modKey);
+          if (!card) return;
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          card.classList.remove('mod-highlight-pulse');
+          void card.offsetWidth;
+          card.classList.add('mod-highlight-pulse');
+          setTimeout(() => card.classList.remove('mod-highlight-pulse'), 1250);
+        }, 60);
+      }
+
+      // ---------- Android Back Button Guard (History API) ----------
+      let allowAppExit = false;
+      function pushBackGuard() {
+        try {
+          if (!history.state || !history.state.harulogGuard) {
+            history.pushState({ harulogGuard: true }, '');
+          }
+        } catch (e) {}
+      }
+      function isElVisible(id) {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      }
+      function openExitModal() {
+        const el = document.getElementById('exit-confirm-modal');
+        if (el) el.classList.remove('hidden');
+      }
+      function closeExitModal() {
+        const el = document.getElementById('exit-confirm-modal');
+        if (el) el.classList.add('hidden');
+      }
+      function setupBackButtonGuard() {
+        pushBackGuard();
+        window.addEventListener('popstate', () => {
+          if (allowAppExit) return;
+          // 1. Close topmost open modal first
+          if (isElVisible('exit-confirm-modal')) { closeExitModal(); pushBackGuard(); return; }
+          if (isElVisible('reset-confirm-modal')) { document.getElementById('reset-confirm-modal').classList.add('hidden'); pushBackGuard(); return; }
+          if (isElVisible('confirm-modal')) { closeConfirmModal(); pushBackGuard(); return; }
+          if (isElVisible('cat-picker-modal')) { closeCategoryPicker(); pushBackGuard(); return; }
+          if (isElVisible('time-picker-modal')) { closeTimePicker(); pushBackGuard(); return; }
+          if (isElVisible('quick-add-modal')) { closeQuickAddModal(); pushBackGuard(); return; }
+          if (isElVisible('entry-modal')) { closeEntryModal(); pushBackGuard(); return; }
+          if (isElVisible('fab-chooser-modal')) { closeFabChooser(); pushBackGuard(); return; }
+          // 2. Return to 오늘의 기록 (통합) from sub-tabs / other tabs
+          if (state.view !== 'today' || state.todaySub !== 'all') {
+            setView('today', 'all');
+            pushBackGuard();
+            return;
+          }
+          // 3. On home screen with no modals: show Exit Confirmation
+          pushBackGuard();
+          openExitModal();
+        });
+
+        document.getElementById('exit-cancel-btn').addEventListener('click', () => {
+          closeExitModal();
+          pushBackGuard();
+        });
+        document.getElementById('exit-confirm-modal').addEventListener('click', e => {
+          if (e.target.id === 'exit-confirm-modal') {
+            closeExitModal();
+            pushBackGuard();
+          }
+        });
+        document.getElementById('exit-confirm-btn').addEventListener('click', () => {
+          allowAppExit = true;
+          closeExitModal();
+          try { window.close(); } catch (e) {}
+          setTimeout(() => {
+            showToast('설치된 앱에서는 바로 종료되며, 브라우저 탭은 직접 닫아주세요.');
+            allowAppExit = false;
+            pushBackGuard();
+          }, 220);
+        });
+      }
+
       function init() {
         applyTheme(db.settings.theme || 'light');
         bindGlobalEvents();
         setView('today', 'all');
+        setupBackButtonGuard();
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
       else init();
