@@ -10,7 +10,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="하루로그" />
-  <link rel="manifest" href="manifest.json" />
   <title>하루로그 — 메모·일기·가계부·일정</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
@@ -120,6 +119,7 @@
       margin: 0;
     }
   </style>
+  <link rel="manifest" href="manifest.json" />
 </head>
 <body class="bg-[#F2F4F6] text-[#191F28] dark:bg-[#111318] dark:text-[#F2F4F8] font-sans antialiased transition-colors duration-200 selection:bg-blue-100 dark:selection:bg-blue-900">
 
@@ -597,7 +597,7 @@
               </div>
             </div>
 
-            <!-- Backup & Reset -->
+            <!-- Backup & Restore -->
             <div class="calm-card p-6 space-y-5">
               <div class="flex items-center gap-3.5">
                 <div class="w-11 h-11 rounded-2xl bg-[#E8F6F3] dark:bg-[#16312C] text-[#1B9A83] dark:text-[#5CD3BC] flex items-center justify-center">
@@ -620,17 +620,34 @@
                   <input type="file" id="import-json-input" accept="application/json,.json" class="hidden" />
                 </label>
               </div>
+            </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                <button id="reseed-btn" class="h-11 rounded-2xl bg-[#FDF4E7] dark:bg-[#352815] text-[#C27D1B] dark:text-[#F0B85A] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity">
-                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                  <span>샘플 데이터 다시 채우기</span>
+            <!-- Prominent Data Reset -->
+            <div class="lg:col-span-2 calm-card p-6 space-y-4 border border-[#F6D0D4] dark:border-[#4D262B]">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-[#FDEEEF] dark:bg-[#381C20] text-[#DF5A67] dark:text-[#F28C96] flex items-center justify-center shrink-0">
+                  <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-[17px] font-bold">데이터 초기화</h3>
+                  <p class="text-xs text-[#8B95A1]">실제 사용 전에 예시·테스트 기록을 한 번에 비우고 빈 상태로 시작할 수 있어요.</p>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <button id="clear-data-btn" type="button" class="flex-1 h-12 px-5 rounded-2xl bg-[#DF5A67] hover:bg-[#CE4A57] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors shadow-sm">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  <span>모든 기록 초기화 (빈 상태로 시작)</span>
                 </button>
-                <button id="clear-data-btn" class="h-11 rounded-2xl bg-[#FDEEEF] dark:bg-[#381C20] text-[#DF5A67] dark:text-[#F28C96] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  <span>샘플 지우고 새로 시작</span>
+                <button id="reseed-btn" type="button" class="sm:w-auto h-12 sm:h-11 px-4 rounded-2xl bg-[#F4F6F8] dark:bg-[#232732] hover:bg-[#E8ECF0] dark:hover:bg-[#2C3140] text-[#6B7684] dark:text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>예시 데이터 다시 불러오기</span>
                 </button>
               </div>
+
+              <p class="text-[11px] text-[#8B95A1] leading-relaxed">
+                초기화한 뒤 새로고침하거나 앱을 다시 열어도 예시 데이터가 자동으로 다시 채워지지 않습니다. 커스텀 가계부 유형은 초기화 확인 창에서 선택해 유지하거나 기본값으로 되돌릴 수 있어요.
+              </p>
             </div>
 
             <!-- Google Calendar Integration Guide -->
@@ -715,6 +732,11 @@
                 </div>
               </div>
             </div>
+
+            <!-- Subtle App Version Footer -->
+            <div class="lg:col-span-2 flex items-center justify-center pt-1 pb-2">
+              <span class="px-3 py-1 rounded-full bg-[#F4F6F8] dark:bg-[#232732] text-[11px] font-semibold text-[#8B95A1] tracking-tight">하루로그 v4 · 연속 음성 인식 및 유형 전환 개선</span>
+            </div>
           </div>
         </section>
 
@@ -745,7 +767,7 @@
   </div>
 
   <!-- Custom In-App Time Picker Modal (Replaces clipped native Android clock) -->
-  <div id="time-picker-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-[3px]">
+  <div id="time-picker-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-[3px]">
     <div class="calm-card w-full max-w-[360px] p-5 sm:p-6 space-y-5 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
@@ -809,7 +831,7 @@
   </div>
 
   <!-- Custom Ledger Category Picker Modal -->
-  <div id="cat-picker-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-[3px]">
+  <div id="cat-picker-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-[3px]">
     <div class="calm-card w-full max-w-[400px] p-5 sm:p-6 space-y-4 fade-in max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
@@ -831,7 +853,7 @@
   </div>
 
   <!-- Confirmation Modal -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-950/40 backdrop-blur-[3px]">
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-5 bg-slate-950/40 backdrop-blur-[3px]">
     <div class="calm-card w-full max-w-sm p-6 space-y-5 fade-in">
       <div class="space-y-2">
         <h3 id="modal-title" class="text-[17px] font-bold">확인</h3>
@@ -840,6 +862,36 @@
       <div class="flex items-center gap-2.5">
         <button id="modal-cancel-btn" class="flex-1 h-12 rounded-2xl text-sm font-semibold bg-[#F4F6F8] dark:bg-[#232732] text-[#4E5968] dark:text-slate-200 hover:bg-[#E8ECF0] dark:hover:bg-[#2C3140] transition-colors">취소</button>
         <button id="modal-confirm-btn" class="flex-1 h-12 rounded-2xl text-sm font-semibold bg-[#DF5A67] hover:bg-[#CE4A57] text-white transition-colors">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Data Reset Confirmation Modal -->
+  <div id="reset-confirm-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-5 bg-slate-950/45 backdrop-blur-[3px]">
+    <div class="calm-card w-full max-w-sm p-6 space-y-5 fade-in" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-[#FDEEEF] dark:bg-[#381C20] text-[#DF5A67] dark:text-[#F28C96] flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div class="space-y-1.5">
+          <h3 id="reset-modal-title" class="text-[17px] font-bold">모든 기록 초기화</h3>
+          <p class="text-xs sm:text-sm text-[#6B7684] dark:text-slate-300 leading-relaxed">
+            저장된 모든 <strong>일정, 가계부 내역, 일기, 메모</strong> 기록이 삭제됩니다. 초기화 후에는 앱을 다시 열어도 예시 데이터가 다시 생성되지 않아요.
+          </p>
+        </div>
+      </div>
+
+      <label class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#F4F6F8] dark:bg-[#232732] cursor-pointer select-none">
+        <input id="reset-include-cats" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-[#CBD5E1] text-[#DF5A67] focus:ring-[#DF5A67]" />
+        <span class="text-xs text-[#333D4B] dark:text-slate-200 leading-relaxed">
+          <strong class="font-semibold">가계부 유형(카테고리)도 기본값으로 초기화</strong>
+          <span class="block text-[11px] text-[#8B95A1] mt-0.5">선택하지 않으면 직접 추가·수정한 유형과 아이콘은 그대로 유지됩니다.</span>
+        </span>
+      </label>
+
+      <div class="flex items-center gap-2.5">
+        <button id="reset-modal-cancel-btn" type="button" class="flex-1 h-12 rounded-2xl text-sm font-semibold bg-[#F4F6F8] dark:bg-[#232732] text-[#4E5968] dark:text-slate-200 hover:bg-[#E8ECF0] dark:hover:bg-[#2C3140] transition-colors">취소</button>
+        <button id="reset-modal-confirm-btn" type="button" class="flex-1 h-12 rounded-2xl text-sm font-bold bg-[#DF5A67] hover:bg-[#CE4A57] text-white transition-colors">초기화 실행</button>
       </div>
     </div>
   </div>
@@ -932,22 +984,43 @@
       </div>
 
       <!-- Voice Mic Control -->
-      <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F4F6F8] dark:bg-[#232732]">
-        <div class="min-w-0">
-          <p id="qa-mic-status" class="text-xs font-bold text-[#191F28] dark:text-slate-100">마이크를 눌러 한국어로 말해 보세요</p>
-          <p id="qa-mic-hint" class="text-[11px] text-[#8B95A1] mt-0.5 truncate">음성 인식 미지원 시 아래 칸에 직접 입력할 수 있어요.</p>
+      <div id="qa-mic-card" class="rounded-2xl bg-[#F4F6F8] dark:bg-[#232732] p-3.5 space-y-3 transition-colors">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span id="qa-mic-live-dot" class="hidden w-2.5 h-2.5 rounded-full bg-[#DF5A67] animate-ping shrink-0"></span>
+              <p id="qa-mic-status" class="text-xs font-bold text-[#191F28] dark:text-slate-100 leading-snug">마이크를 눌러 한국어로 말해 보세요</p>
+            </div>
+            <p id="qa-mic-hint" class="text-[11px] text-[#8B95A1] mt-1 leading-snug">음성 인식 미지원 시 아래 칸에 직접 입력할 수 있어요.</p>
+          </div>
+          <button type="button" id="qa-mic-btn" aria-label="음성 인식 시작" class="w-12 h-12 rounded-full bg-[#3B7DDD] hover:bg-[#316EC7] text-white flex items-center justify-center shrink-0 transition-all">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </button>
         </div>
-        <button type="button" id="qa-mic-btn" aria-label="음성 인식 시작" class="w-12 h-12 rounded-full bg-[#3B7DDD] hover:bg-[#316EC7] text-white flex items-center justify-center shrink-0 transition-all">
-          <i data-lucide="mic" class="w-5 h-5"></i>
-        </button>
+        <div id="qa-mic-controls" class="hidden flex items-center gap-2 pt-2 border-t border-[#E5E8EB] dark:border-[#303645]">
+          <button type="button" id="qa-mic-stop-btn" class="flex-1 h-10 rounded-xl bg-[#DF5A67] hover:bg-[#CE4A57] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i>
+            <span>듣기 종료</span>
+          </button>
+          <button type="button" id="qa-mic-cancel-btn" class="h-10 px-4 rounded-xl bg-white dark:bg-[#1B1E26] border border-[#E5E8EB] dark:border-[#353B4B] text-[#4E5968] dark:text-slate-200 text-xs font-semibold hover:bg-[#F2F4F6] dark:hover:bg-[#2A2F3D] transition-colors">취소</button>
+        </div>
       </div>
 
       <!-- Text Input -->
       <form id="qa-form" class="space-y-3">
         <textarea id="qa-input" rows="3" placeholder="예: 내일 오후 3시 병원 예약 / 점심 제육 11,000원 식비" class="calm-field w-full p-4 rounded-2xl text-sm leading-relaxed resize-none"></textarea>
 
-        <!-- Live Parse Preview -->
-        <div id="qa-preview" class="hidden rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 flex-wrap"></div>
+        <!-- Live Parse Preview + Manual Module Override Pills -->
+        <div id="qa-preview-wrap" class="hidden space-y-2">
+          <div id="qa-preview" class="rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 flex-wrap cursor-pointer" title="아래 버튼으로 유형을 직접 바꿀 수 있어요"></div>
+          <div class="flex items-center gap-1.5 flex-wrap" id="qa-override-bar">
+            <span class="text-[11px] font-semibold text-[#8B95A1] mr-0.5">유형 변경:</span>
+            <button type="button" data-qa-mod="schedule" class="qa-mod-pill px-3 py-1 rounded-full text-[11px] font-semibold transition-colors">일정</button>
+            <button type="button" data-qa-mod="ledger" class="qa-mod-pill px-3 py-1 rounded-full text-[11px] font-semibold transition-colors">가계부</button>
+            <button type="button" data-qa-mod="diary" class="qa-mod-pill px-3 py-1 rounded-full text-[11px] font-semibold transition-colors">일기</button>
+            <button type="button" data-qa-mod="memo" class="qa-mod-pill px-3 py-1 rounded-full text-[11px] font-semibold transition-colors">메모</button>
+          </div>
+        </div>
 
         <!-- Example Chips -->
         <div class="space-y-1.5">
@@ -972,13 +1045,14 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast-container" class="fixed top-16 md:top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+  <div id="toast-container" class="fixed top-16 md:top-6 left-1/2 -translate-x-1/2 z-[90] pointer-events-none flex flex-col items-center gap-2"></div>
 
   <script>
     (function () {
       'use strict';
 
       const STORAGE_KEY = 'harulog_data_v1';
+      const EMPTY_INIT_FLAG_KEY = 'harulog_initialized_empty';
 
       const MODULES = [
         { key: 'schedule', label: '일정 관리', short: '일정', icon: 'check-circle-2', dot: 'bg-[#3B7DDD]', color: '#3B7DDD', activeClass: 'bg-[#EEF4FF] text-[#2F6AC4] dark:bg-[#1E2E4A] dark:text-[#86B4F8] ring-1 ring-[#3B7DDD]/30', idleClass: 'bg-[#F4F6F8] dark:bg-[#232732] text-[#6B7684] dark:text-slate-400 hover:bg-[#EAECEF] dark:hover:bg-[#2B303D]' },
@@ -1196,17 +1270,39 @@
       }
 
       // ---------- Persistence ----------
+      function createEmptyData(theme, cats) {
+        return {
+          settings: {
+            theme: theme || 'light',
+            categories: cats || defaultCategories(),
+            initializedEmpty: true,
+            lastUpdated: new Date().toISOString()
+          },
+          days: {}
+        };
+      }
+
       function loadData() {
+        let isEmptyInit = false;
         try {
+          isEmptyInit = localStorage.getItem(EMPTY_INIT_FLAG_KEY) === 'true';
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object' && parsed.days) {
+            if (parsed && typeof parsed === 'object' && parsed.days && typeof parsed.days === 'object') {
               ensureCategories(parsed);
+              if (parsed.settings && parsed.settings.initializedEmpty) {
+                localStorage.setItem(EMPTY_INIT_FLAG_KEY, 'true');
+              }
               return parsed;
             }
           }
         } catch (e) { console.warn('localStorage load failed:', e); }
+        if (isEmptyInit) {
+          const empty = createEmptyData('light', defaultCategories());
+          saveData(empty);
+          return empty;
+        }
         const seed = buildSampleData();
         saveData(seed);
         return seed;
@@ -1911,6 +2007,11 @@
       // ---------- Smart Korean Natural-Language Parser & Voice Quick Add ----------
       let speechRec = null;
       let isListening = false;
+      let shouldKeepListening = false;
+      let finalTranscriptBuffer = '';
+      let voiceRestartTimer = null;
+      let lastVoiceFatalError = null;
+      let qaModuleOverride = null;
 
       function parseQuickInput(rawText) {
         const text = String(rawText || '').trim();
@@ -2059,38 +2160,209 @@
         return { module: 'memo', dateKey: targetDate, dateMatched, dateLabelHint, tag, text: memoText };
       }
 
-      function renderQuickParsePreview(raw) {
-        const el = document.getElementById('qa-preview');
+      function getEffectiveQuickParsed(raw) {
         const parsed = parseQuickInput(raw);
-        if (!parsed) { el.classList.add('hidden'); return; }
-        el.classList.remove('hidden');
+        if (!parsed) return null;
+        if (!qaModuleOverride || qaModuleOverride === parsed.module) return parsed;
+        const text = String(raw || '').trim();
+        const dateKey = parsed.dateKey || state.selectedDate;
+        if (qaModuleOverride === 'ledger') {
+          const isIncome = /월급|수입|용돈|입금|받았|보너스/.test(text);
+          const type = isIncome ? 'income' : 'expense';
+          const cats = (db.settings.categories && db.settings.categories[type]) || [];
+          const amtMatch = text.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(만\s*원|만원|만|천\s*원|천원|천|원)/);
+          let amount = 0;
+          if (amtMatch) {
+            const num = parseFloat(amtMatch[1]);
+            const unit = amtMatch[2].replace(/\s/g, '');
+            amount = Math.round(unit.startsWith('만') ? num * 10000 : unit.startsWith('천') ? num * 1000 : num);
+          }
+          return { module: 'ledger', dateKey, type, amount, category: (cats[0] && cats[0].name) || '기타', memo: text };
+        }
+        if (qaModuleOverride === 'schedule') {
+          return { module: 'schedule', dateKey, time: parsed.time || '09:00', category: parsed.category && ['업무','약속','운동','개인','기타'].includes(parsed.category) ? parsed.category : '기타', title: text };
+        }
+        if (qaModuleOverride === 'diary') {
+          return { module: 'diary', dateKey, mood: parsed.mood || 4, title: text.slice(0, 20), body: text };
+        }
+        return { module: 'memo', dateKey, tag: parsed.tag || '', text };
+      }
+
+      function renderQuickParsePreview(raw) {
+        const wrap = document.getElementById('qa-preview-wrap');
+        const el = document.getElementById('qa-preview');
+        const parsed = getEffectiveQuickParsed(raw);
+        if (!parsed) {
+          if (wrap) wrap.classList.add('hidden');
+          return;
+        }
+        if (wrap) wrap.classList.remove('hidden');
         const dTxt = formatRelativeDay(parsed.dateKey);
         if (parsed.module === 'ledger') {
-          el.className = 'rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 flex-wrap bg-[#E8F6F3] dark:bg-[#16312C] text-[#15806C] dark:text-[#66D5C0]';
+          el.className = 'rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 flex-wrap cursor-pointer bg-[#E8F6F3] dark:bg-[#16312C] text-[#15806C] dark:text-[#66D5C0]';
           const meta = getCategoryMeta(parsed.type, parsed.category);
           el.textContent = '가계부 · ' + dTxt + ' · ' + (parsed.type === 'income' ? '수입' : '지출') + (parsed.amount ? ' ' + formatKRW(parsed.amount) : '') + ' · ' + meta.icon + ' ' + parsed.category;
         } else if (parsed.module === 'schedule') {
-          el.className = 'rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 flex-wrap bg-[#EEF4FF] dark:bg-[#1E2E4A] text-[#2F6AC4] dark:text-[#86B4F8]';
+          el.className = 'rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 flex-wrap cursor-pointer bg-[#EEF4FF] dark:bg-[#1E2E4A] text-[#2F6AC4] dark:text-[#86B4F8]';
           el.textContent = '일정 관리 · ' + dTxt + ' · ' + formatTimeKo(parsed.time) + ' · ' + parsed.category + ' · ' + parsed.title;
         } else if (parsed.module === 'diary') {
           const mInfo = getMoodInfo(parsed.mood);
-          el.className = 'rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 flex-wrap bg-[#FDF4E7] dark:bg-[#352815] text-[#B87419] dark:text-[#F0B85A]';
+          el.className = 'rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 flex-wrap cursor-pointer bg-[#FDF4E7] dark:bg-[#352815] text-[#B87419] dark:text-[#F0B85A]';
           el.textContent = '일기장 · ' + dTxt + ' · ' + (mInfo ? mInfo.emoji + ' ' + mInfo.label : '');
         } else {
-          el.className = 'rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 flex-wrap bg-[#F4F2FC] dark:bg-[#27223B] text-[#5F4BA9] dark:text-[#B4A3F2]';
+          el.className = 'rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 flex-wrap cursor-pointer bg-[#F4F2FC] dark:bg-[#27223B] text-[#5F4BA9] dark:text-[#B4A3F2]';
           el.textContent = '메모 · ' + dTxt + (parsed.tag ? ' · #' + parsed.tag : '') + ' · ' + parsed.text;
+        }
+        const activeColors = {
+          schedule: 'bg-[#3B7DDD] text-white',
+          ledger: 'bg-[#1B9A83] text-white',
+          diary: 'bg-[#D9912E] text-white',
+          memo: 'bg-[#7661C9] text-white'
+        };
+        document.querySelectorAll('.qa-mod-pill').forEach(btn => {
+          const mod = btn.dataset.qaMod;
+          const active = mod === parsed.module;
+          btn.className = 'qa-mod-pill px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ' +
+            (active ? activeColors[mod] : 'bg-[#F4F6F8] dark:bg-[#232732] text-[#6B7684] dark:text-slate-300 hover:bg-[#E8ECF0] dark:hover:bg-[#2C3140]');
+        });
+      }
+
+      function updateVoiceUI(active) {
+        const btn = document.getElementById('qa-mic-btn');
+        const dot = document.getElementById('qa-mic-live-dot');
+        const controls = document.getElementById('qa-mic-controls');
+        const card = document.getElementById('qa-mic-card');
+        if (btn) {
+          btn.setAttribute('aria-label', active ? '듣기 종료' : '음성 인식 시작');
+          if (active) {
+            btn.classList.remove('bg-[#3B7DDD]', 'hover:bg-[#316EC7]');
+            btn.classList.add('bg-[#DF5A67]', 'hover:bg-[#CE4A57]', 'mic-pulse');
+          } else {
+            btn.classList.remove('bg-[#DF5A67]', 'hover:bg-[#CE4A57]', 'mic-pulse');
+            btn.classList.add('bg-[#3B7DDD]', 'hover:bg-[#316EC7]');
+          }
+        }
+        if (dot) dot.classList.toggle('hidden', !active);
+        if (controls) controls.classList.toggle('hidden', !active);
+        if (card) {
+          card.classList.toggle('ring-2', active);
+          card.classList.toggle('ring-[#DF5A67]/40', active);
         }
       }
 
-      function stopVoiceRecognition() {
+      function stopVoiceRecognition(userMessage) {
+        shouldKeepListening = false;
         isListening = false;
-        const btn = document.getElementById('qa-mic-btn');
-        if (btn) {
-          btn.classList.remove('bg-[#DF5A67]', 'hover:bg-[#CE4A57]', 'mic-pulse');
-          btn.classList.add('bg-[#3B7DDD]', 'hover:bg-[#316EC7]');
+        if (voiceRestartTimer) {
+          clearTimeout(voiceRestartTimer);
+          voiceRestartTimer = null;
         }
+        updateVoiceUI(false);
         if (speechRec) {
-          try { speechRec.stop(); } catch (e) {}
+          const rec = speechRec;
+          speechRec = null;
+          try { rec.onend = null; rec.onerror = null; rec.onresult = null; rec.stop(); } catch (e) {}
+        }
+        const statusEl = document.getElementById('qa-mic-status');
+        const hintEl = document.getElementById('qa-mic-hint');
+        if (userMessage && statusEl) {
+          statusEl.textContent = userMessage;
+          if (hintEl) hintEl.textContent = '계속 말하려면 마이크 버튼을 다시 눌러 주세요.';
+        }
+      }
+
+      function createAndStartRecognition() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const statusEl = document.getElementById('qa-mic-status');
+        const hintEl = document.getElementById('qa-mic-hint');
+        if (!SR || !shouldKeepListening) return;
+
+        try {
+          if (speechRec) {
+            const prev = speechRec;
+            speechRec = null;
+            try { prev.onend = null; prev.onerror = null; prev.onresult = null; prev.abort(); } catch (e) {}
+          }
+
+          const rec = new SR();
+          rec.lang = 'ko-KR';
+          rec.continuous = true;
+          rec.interimResults = true;
+          speechRec = rec;
+          isListening = true;
+
+          rec.onresult = ev => {
+            if (!shouldKeepListening && rec !== speechRec) return;
+            let interimTxt = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              const res = ev.results[i];
+              const chunk = (res && res[0] && res[0].transcript ? res[0].transcript : '').trim();
+              if (!chunk) continue;
+              if (res.isFinal) {
+                finalTranscriptBuffer = finalTranscriptBuffer
+                  ? (finalTranscriptBuffer + ' ' + chunk).replace(/\s+/g, ' ').trim()
+                  : chunk;
+              } else {
+                interimTxt += (interimTxt ? ' ' : '') + chunk;
+              }
+            }
+            const combined = [finalTranscriptBuffer, interimTxt.trim()].filter(Boolean).join(' ');
+            const inputEl = document.getElementById('qa-input');
+            if (inputEl) inputEl.value = combined;
+            renderQuickParsePreview(combined);
+          };
+
+          rec.onerror = ev => {
+            const err = ev && ev.error ? ev.error : '';
+            if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
+              lastVoiceFatalError = err;
+              stopVoiceRecognition();
+              if (statusEl) {
+                statusEl.textContent = err === 'audio-capture'
+                  ? '마이크 장치를 찾을 수 없어요'
+                  : '마이크 권한이 필요해요';
+              }
+              if (hintEl) hintEl.textContent = '브라우저 설정에서 마이크 권한을 허용하거나 아래 칸에 직접 입력해 주세요.';
+              return;
+            }
+            // Ignore non-fatal pauses/aborts while shouldKeepListening is true so onend restarts seamlessly
+            if (shouldKeepListening && (err === 'no-speech' || err === 'aborted')) {
+              return;
+            }
+          };
+
+          rec.onend = () => {
+            if (rec !== speechRec) return;
+            speechRec = null;
+            if (shouldKeepListening && !lastVoiceFatalError) {
+              if (voiceRestartTimer) clearTimeout(voiceRestartTimer);
+              voiceRestartTimer = setTimeout(() => {
+                voiceRestartTimer = null;
+                if (shouldKeepListening && !lastVoiceFatalError) {
+                  try { createAndStartRecognition(); } catch (e) {}
+                }
+              }, 150);
+            } else {
+              isListening = false;
+              updateVoiceUI(false);
+            }
+          };
+
+          rec.start();
+        } catch (e) {
+          // Safely handle InvalidStateError or transient restart errors on Android Chrome
+          if (e && e.name === 'InvalidStateError' && shouldKeepListening && !lastVoiceFatalError) {
+            if (voiceRestartTimer) clearTimeout(voiceRestartTimer);
+            voiceRestartTimer = setTimeout(() => {
+              voiceRestartTimer = null;
+              if (shouldKeepListening && !lastVoiceFatalError) createAndStartRecognition();
+            }, 180);
+            return;
+          }
+          lastVoiceFatalError = (e && e.name) || 'start-failed';
+          stopVoiceRecognition();
+          if (statusEl) statusEl.textContent = '마이크 권한을 확인할 수 없어요';
+          if (hintEl) hintEl.textContent = '아래 입력창에 직접 입력해 주세요.';
         }
       }
 
@@ -2104,69 +2376,46 @@
           showToast('음성 인식을 지원하지 않는 환경입니다.', 'error');
           return;
         }
-        if (isListening) {
-          stopVoiceRecognition();
-          statusEl.textContent = '음성 인식을 멈췄어요';
+        if (shouldKeepListening) {
+          const hasText = !!(document.getElementById('qa-input').value.trim());
+          stopVoiceRecognition(hasText ? '듣기를 종료했어요. 내용을 확인하거나 수정해 보세요.' : '듣기를 종료했어요.');
           return;
         }
-        try {
-          speechRec = new SR();
-          speechRec.lang = 'ko-KR';
-          speechRec.interimResults = true;
-          speechRec.continuous = false;
-          isListening = true;
-
-          const btn = document.getElementById('qa-mic-btn');
-          btn.classList.remove('bg-[#3B7DDD]', 'hover:bg-[#316EC7]');
-          btn.classList.add('bg-[#DF5A67]', 'hover:bg-[#CE4A57]', 'mic-pulse');
-          statusEl.textContent = '듣고 있어요... 말씀해 주세요';
-          hintEl.textContent = '멈추려면 마이크 버튼을 다시 눌러 주세요.';
-
-          speechRec.onresult = ev => {
-            let finalTxt = '';
-            for (let i = 0; i < ev.results.length; i++) finalTxt += ev.results[i][0].transcript;
-            document.getElementById('qa-input').value = finalTxt;
-            renderQuickParsePreview(finalTxt);
-          };
-          speechRec.onerror = () => {
-            stopVoiceRecognition();
-            statusEl.textContent = '음성을 인식하지 못했어요';
-            hintEl.textContent = '다시 시도하거나 아래 칸에 직접 입력해 주세요.';
-          };
-          speechRec.onend = () => {
-            stopVoiceRecognition();
-            if (document.getElementById('qa-input').value.trim()) {
-              statusEl.textContent = '음성 입력 완료! 내용을 확인해 보세요';
-            }
-          };
-          speechRec.start();
-        } catch (e) {
-          stopVoiceRecognition();
-          statusEl.textContent = '마이크 권한을 확인할 수 없어요';
-          hintEl.textContent = '아래 입력창에 직접 입력해 주세요.';
-        }
+        // Preserve any text already entered before starting/resuming
+        finalTranscriptBuffer = document.getElementById('qa-input').value.trim();
+        lastVoiceFatalError = null;
+        shouldKeepListening = true;
+        updateVoiceUI(true);
+        statusEl.textContent = '듣는 중… 종료 또는 취소 버튼을 누를 때까지 계속 유지됩니다';
+        hintEl.textContent = '잠시 쉬었다 말해도 자동으로 이어서 듣습니다.';
+        createAndStartRecognition();
       }
 
       function openQuickAddModal() {
         closeFabChooser();
+        stopVoiceRecognition();
+        finalTranscriptBuffer = '';
+        lastVoiceFatalError = null;
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         const statusEl = document.getElementById('qa-mic-status');
         const hintEl = document.getElementById('qa-mic-hint');
         if (SR) {
           statusEl.textContent = '마이크를 눌러 한국어로 말해 보세요';
-          hintEl.textContent = '말이 끝나면 자동으로 알맞은 기록창을 열어줘요.';
+          hintEl.textContent = '듣기 종료·취소 버튼을 누를 때까지 계속 유지됩니다.';
         } else {
           statusEl.textContent = '텍스트 한 줄 입력 모드';
           hintEl.textContent = '현재 환경은 음성 인식을 지원하지 않아 직접 입력으로 동작해요.';
         }
         document.getElementById('qa-input').value = '';
-        document.getElementById('qa-preview').classList.add('hidden');
+        qaModuleOverride = null;
+        const pw = document.getElementById('qa-preview-wrap'); if (pw) pw.classList.add('hidden');
         document.getElementById('quick-add-modal').classList.remove('hidden');
         refreshIcons();
       }
 
       function closeQuickAddModal() {
         stopVoiceRecognition();
+        finalTranscriptBuffer = '';
         document.getElementById('quick-add-modal').classList.add('hidden');
       }
 
@@ -3240,10 +3489,34 @@
         document.getElementById('qa-cancel-btn').addEventListener('click', closeQuickAddModal);
         document.getElementById('quick-add-modal').addEventListener('click', e => { if (e.target.id === 'quick-add-modal') closeQuickAddModal(); });
         document.getElementById('qa-mic-btn').addEventListener('click', toggleVoiceRecognition);
-        document.getElementById('qa-input').addEventListener('input', e => renderQuickParsePreview(e.target.value));
+        document.getElementById('qa-mic-stop-btn').addEventListener('click', () => {
+          const hasText = !!(document.getElementById('qa-input').value.trim());
+          stopVoiceRecognition(hasText ? '듣기를 종료했어요. 내용을 확인하거나 수정해 보세요.' : '듣기를 종료했어요.');
+        });
+        document.getElementById('qa-mic-cancel-btn').addEventListener('click', closeQuickAddModal);
+        document.getElementById('qa-input').addEventListener('input', e => {
+          if (!shouldKeepListening) finalTranscriptBuffer = e.target.value.trim();
+          renderQuickParsePreview(e.target.value);
+        });
+        document.querySelectorAll('.qa-mod-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            qaModuleOverride = btn.dataset.qaMod;
+            renderQuickParsePreview(document.getElementById('qa-input').value);
+          });
+        });
+        document.getElementById('qa-preview').addEventListener('click', () => {
+          const order = ['schedule', 'ledger', 'diary', 'memo'];
+          const cur = getEffectiveQuickParsed(document.getElementById('qa-input').value);
+          const idx = cur ? order.indexOf(cur.module) : -1;
+          qaModuleOverride = order[(idx + 1) % order.length];
+          renderQuickParsePreview(document.getElementById('qa-input').value);
+        });
         document.querySelectorAll('[data-qa-example]').forEach(btn => {
           btn.addEventListener('click', () => {
             const val = btn.dataset.qaExample;
+            stopVoiceRecognition();
+            qaModuleOverride = null;
+            finalTranscriptBuffer = val;
             document.getElementById('qa-input').value = val;
             renderQuickParsePreview(val);
           });
@@ -3252,7 +3525,8 @@
           e.preventDefault();
           const raw = document.getElementById('qa-input').value.trim();
           if (!raw) { showToast('내용을 말하거나 입력해 주세요.', 'error'); return; }
-          applyQuickParsedAndOpen(parseQuickInput(raw));
+          stopVoiceRecognition();
+          applyQuickParsedAndOpen(getEffectiveQuickParsed(raw));
         });
 
                 // Floating (+) button & chooser / entry modal events
@@ -3291,8 +3565,15 @@
         document.getElementById('cat-picker-modal').addEventListener('click', e => { if (e.target.id === 'cat-picker-modal') closeCategoryPicker(); });
         document.getElementById('cp-manage-btn').addEventListener('click', () => {
           closeCategoryPicker();
+          closeEntryModal();
           state.catMgrType = state.ledgerFormType;
           setView('settings');
+          setTimeout(() => {
+            const mgrEl = document.getElementById('cat-mgr-list');
+            if (mgrEl && mgrEl.closest('.calm-card')) {
+              mgrEl.closest('.calm-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }, 80);
         });
 
         // Calendar
@@ -3418,7 +3699,13 @@
                 const prevTheme = db.settings.theme;
                 db = parsed; ensureCategories(db);
                 if (!db.settings.theme) db.settings.theme = prevTheme;
-                saveData(db); applyTheme(db.settings.theme); updateSidebarStats(); renderSettingsStats(); renderCategoryManager();
+                try {
+                  if (Object.keys(db.days || {}).length === 0) localStorage.setItem(EMPTY_INIT_FLAG_KEY, 'true');
+                  else localStorage.removeItem(EMPTY_INIT_FLAG_KEY);
+                } catch (errFlag) {}
+                saveData(db); applyTheme(db.settings.theme);
+                updateSidebarStats(); renderSettingsStats(); renderCategoryManager();
+                renderToday(); renderCalendar(); renderStats();
                 showToast('백업 데이터를 복원했어요.', 'success');
               });
             } catch (err) { showToast('올바른 하루로그 JSON 파일이 아니에요.', 'error'); }
@@ -3426,18 +3713,44 @@
           reader.readAsText(file); e.target.value = '';
         });
         document.getElementById('reseed-btn').addEventListener('click', () => {
-          openConfirmModal('샘플 데이터 다시 채우기', '현재 기록을 최근 예시 데이터로 다시 채울까요?', '채우기', () => {
+          openConfirmModal('예시 데이터 다시 불러오기', '현재 기록을 최근 예시 데이터로 다시 채울까요?', '불러오기', () => {
             const theme = db.settings.theme, cats = db.settings.categories;
+            try { localStorage.removeItem(EMPTY_INIT_FLAG_KEY); } catch (errFlag) {}
             db = buildSampleData(); db.settings.theme = theme; db.settings.categories = cats;
-            saveData(db); updateSidebarStats(); renderSettingsStats(); showToast('샘플 데이터를 채웠어요.', 'success');
+            db.settings.initializedEmpty = false;
+            saveData(db);
+            updateSidebarStats(); renderSettingsStats(); renderCategoryManager();
+            renderToday(); renderCalendar(); renderStats();
+            showToast('예시 데이터를 다시 불러왔어요.', 'success');
           });
         });
-        document.getElementById('clear-data-btn').addEventListener('click', () => {
-          openConfirmModal('모든 데이터 비우기', '저장된 모든 기록이 삭제됩니다. (가계부 유형 설정은 유지됩니다.)', '모두 삭제', () => {
-            const theme = db.settings.theme, cats = db.settings.categories;
-            db = { settings: { theme, categories: cats, lastUpdated: new Date().toISOString() }, days: {} };
-            saveData(db); updateSidebarStats(); renderSettingsStats(); showToast('모든 기록을 비웠어요.', 'success');
-          });
+
+        // Full Data Reset Modal
+        const resetModal = document.getElementById('reset-confirm-modal');
+        const resetIncludeCats = document.getElementById('reset-include-cats');
+        const openResetModal = () => {
+          resetIncludeCats.checked = false;
+          resetModal.classList.remove('hidden');
+          if (window.lucide) lucide.createIcons();
+        };
+        const closeResetModal = () => resetModal.classList.add('hidden');
+        document.getElementById('clear-data-btn').addEventListener('click', openResetModal);
+        document.getElementById('reset-modal-cancel-btn').addEventListener('click', closeResetModal);
+        resetModal.addEventListener('click', e => { if (e.target.id === 'reset-confirm-modal') closeResetModal(); });
+        document.getElementById('reset-modal-confirm-btn').addEventListener('click', () => {
+          const resetCats = !!resetIncludeCats.checked;
+          const theme = db.settings.theme || 'light';
+          const cats = resetCats ? defaultCategories() : db.settings.categories;
+          try { localStorage.setItem(EMPTY_INIT_FLAG_KEY, 'true'); } catch (errFlag) {}
+          db = createEmptyData(theme, cats);
+          saveData(db);
+          state.editingScheduleId = null;
+          state.editingLedgerId = null;
+          state.editingMemoId = null;
+          closeResetModal();
+          updateSidebarStats(); renderSettingsStats(); renderCategoryManager();
+          renderToday(); renderCalendar(); renderStats();
+          showToast(resetCats ? '모든 기록과 가계부 유형을 초기화했어요.' : '모든 기록을 초기화했어요. 빈 상태로 시작할 수 있어요.', 'success');
         });
 
         // Confirm modal
@@ -3455,11 +3768,12 @@
       else init();
     })();
   </script>
-
   <script>
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+          reg.update();
+        }).catch(() => {});
       });
     }
   </script>
