@@ -745,7 +745,7 @@
 
             <!-- Subtle App Version Footer -->
             <div class="lg:col-span-2 flex items-center justify-center pt-1 pb-2">
-              <span class="px-3 py-1 rounded-full bg-[#F4F6F8] dark:bg-[#232732] text-[11px] font-semibold text-[#8B95A1] tracking-tight">하루로그 v6 · 뒤로가기 종료 확인 및 요약 카드 바로가기</span>
+              <span class="px-3 py-1 rounded-full bg-[#F4F6F8] dark:bg-[#232732] text-[11px] font-semibold text-[#8B95A1] tracking-tight">하루로그 v7 · 뒤로가기 종료 보호(제스처 가드) 강화</span>
             </div>
           </div>
         </section>
@@ -3812,15 +3812,18 @@
         }, 60);
       }
 
-      // ---------- Android Back Button Guard (History API) ----------
+      // ---------- Android Back Button Guard (Gesture-Backed History API) ----------
       let allowAppExit = false;
-      function pushBackGuard() {
+      function ensureBackGuard() {
+        if (allowAppExit) return;
         try {
           if (!history.state || !history.state.harulogGuard) {
             history.pushState({ harulogGuard: true }, '');
           }
         } catch (e) {}
       }
+      // Keep alias for compatibility
+      function pushBackGuard() { ensureBackGuard(); }
       function isElVisible(id) {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -3834,37 +3837,59 @@
         if (el) el.classList.add('hidden');
       }
       function setupBackButtonGuard() {
-        pushBackGuard();
+        // Tag initial base entry, then push guard on load and on every user gesture
+        // so Android Chrome's History Manipulation Intervention never skips it.
+        try {
+          if (!history.state) {
+            history.replaceState({ harulogBase: true }, '');
+          }
+        } catch (e) {}
+        ensureBackGuard();
+
+        ['pointerdown', 'click', 'keydown'].forEach(evtName => {
+          document.addEventListener(evtName, () => {
+            if (!allowAppExit) ensureBackGuard();
+          }, { passive: true, capture: true });
+        });
+
         window.addEventListener('popstate', () => {
           if (allowAppExit) return;
           // 1. Close topmost open modal first
-          if (isElVisible('exit-confirm-modal')) { closeExitModal(); pushBackGuard(); return; }
-          if (isElVisible('reset-confirm-modal')) { document.getElementById('reset-confirm-modal').classList.add('hidden'); pushBackGuard(); return; }
-          if (isElVisible('confirm-modal')) { closeConfirmModal(); pushBackGuard(); return; }
-          if (isElVisible('cat-picker-modal')) { closeCategoryPicker(); pushBackGuard(); return; }
-          if (isElVisible('time-picker-modal')) { closeTimePicker(); pushBackGuard(); return; }
-          if (isElVisible('quick-add-modal')) { closeQuickAddModal(); pushBackGuard(); return; }
-          if (isElVisible('entry-modal')) { closeEntryModal(); pushBackGuard(); return; }
-          if (isElVisible('fab-chooser-modal')) { closeFabChooser(); pushBackGuard(); return; }
+          if (isElVisible('exit-confirm-modal')) {
+            closeExitModal();
+            ensureBackGuard();
+            return;
+          }
+          if (isElVisible('reset-confirm-modal')) {
+            document.getElementById('reset-confirm-modal').classList.add('hidden');
+            ensureBackGuard();
+            return;
+          }
+          if (isElVisible('confirm-modal')) { closeConfirmModal(); ensureBackGuard(); return; }
+          if (isElVisible('cat-picker-modal')) { closeCategoryPicker(); ensureBackGuard(); return; }
+          if (isElVisible('time-picker-modal')) { closeTimePicker(); ensureBackGuard(); return; }
+          if (isElVisible('quick-add-modal')) { closeQuickAddModal(); ensureBackGuard(); return; }
+          if (isElVisible('entry-modal')) { closeEntryModal(); ensureBackGuard(); return; }
+          if (isElVisible('fab-chooser-modal')) { closeFabChooser(); ensureBackGuard(); return; }
           // 2. Return to 오늘의 기록 (통합) from sub-tabs / other tabs
           if (state.view !== 'today' || state.todaySub !== 'all') {
             setView('today', 'all');
-            pushBackGuard();
+            ensureBackGuard();
             return;
           }
-          // 3. On home screen with no modals: show Exit Confirmation
-          pushBackGuard();
+          // 3. On home screen (any date) with no modals: show Exit Confirmation
           openExitModal();
+          setTimeout(() => ensureBackGuard(), 0);
         });
 
         document.getElementById('exit-cancel-btn').addEventListener('click', () => {
           closeExitModal();
-          pushBackGuard();
+          ensureBackGuard();
         });
         document.getElementById('exit-confirm-modal').addEventListener('click', e => {
           if (e.target.id === 'exit-confirm-modal') {
             closeExitModal();
-            pushBackGuard();
+            ensureBackGuard();
           }
         });
         document.getElementById('exit-confirm-btn').addEventListener('click', () => {
@@ -3874,7 +3899,7 @@
           setTimeout(() => {
             showToast('설치된 앱에서는 바로 종료되며, 브라우저 탭은 직접 닫아주세요.');
             allowAppExit = false;
-            pushBackGuard();
+            ensureBackGuard();
           }, 220);
         });
       }
